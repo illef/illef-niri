@@ -50,7 +50,14 @@ fn spawn_niri_event_handler() {
         let mut read_event = socket.read_events();
         let mut opened_windows_ids: BTreeSet<u64> = BTreeSet::new();
 
-        while let Ok(event) = read_event() {
+        loop {
+            let event = match read_event() {
+                Ok(event) => event,
+                Err(err) => {
+                    eprintln!("niri IPC: {err}");
+                    exit(1);
+                }
+            };
             match event {
                 Event::WindowLayoutsChanged { .. } => {
                     if let Ok(windows_ids) =
@@ -117,7 +124,6 @@ fn spawn_niri_event_handler() {
                 _ => {}
             }
         }
-        exit(1);
     });
 }
 
